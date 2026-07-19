@@ -25,6 +25,7 @@
   "build": {
     "appId": "com.quantum.simulator",
     "productName": "量安辟浪",
+    "publish": null,
     "copyright": "Copyright (c) 2024-2026 量子安全研究团队",
     "directories": {
       "output": "build_output",
@@ -33,7 +34,11 @@
     "files": [
       "electron/**/*",
       "python-core/**/*",
-      "topologies/**/*"
+      "topologies/**/*",
+      "images/**/*",
+      "README.md",
+      "LICENSE",
+      "package.json"
     ],
     "extraResources": [
       {
