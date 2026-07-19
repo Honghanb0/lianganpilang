@@ -1,0 +1,143 @@
+{
+  "version": "2.1.0",
+  "name": "诱饵态量子密钥分发系统",
+  "description": "基于诱饵态协议的量子密钥分发系统，抵抗光子数分离攻击",
+  "created": "2026-07-07T09:52:06.254680",
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "alice",
+      "label": "Alice (发送方)",
+      "x": 100,
+      "y": 200,
+      "params": {
+        "keyLength": 256,
+        "basisChoice": "Random"
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "decoy-source",
+      "label": "诱饵态源",
+      "x": 200,
+      "y": 200,
+      "params": {
+        "decoyIntensity": 0.5,
+        "decoyProbability": 0.5
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "phase-modulator",
+      "label": "相位调制器",
+      "x": 300,
+      "y": 200,
+      "params": {
+        "phaseShift": 0,
+        "modulationSpeed": 10
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 450,
+      "y": 200,
+      "params": {
+        "length": 100,
+        "attenuation": 0.2,
+        "noise": 0.02
+      }
+    },
+    {
+      "id": "node-5",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 600,
+      "y": 200,
+      "params": {
+        "basis": "Rectilinear|Z/H",
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 700,
+      "y": 200,
+      "params": {
+        "efficiency": 80,
+        "darkCountRate": 100,
+        "deadTime": 50
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 800,
+      "y": 200,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    },
+    {
+      "id": "node-8",
+      "type": "eve",
+      "label": "Eve (窃听者)",
+      "x": 500,
+      "y": 300,
+      "params": {
+        "attackType": "PNS",
+        "attackPower": 0.8
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "node-1",
+      "to": "node-2",
+      "params": {}
+    },
+    {
+      "from": "node-2",
+      "to": "node-3",
+      "params": {}
+    },
+    {
+      "from": "node-3",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-5",
+      "params": {}
+    },
+    {
+      "from": "node-5",
+      "to": "node-6",
+      "params": {}
+    },
+    {
+      "from": "node-6",
+      "to": "node-7",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-8",
+      "params": {
+        "monitor": true
+      }
+    }
+  ],
+  "simulation": {
+    "protocol": "Decoy-BB84",
+    "keyLength": 256,
+    "noiseModel": "depolarizing",
+    "runCount": 100
+  }
+}

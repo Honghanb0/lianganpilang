@@ -1,0 +1,201 @@
+{
+  "version": "2.1.0",
+  "name": "带窃听攻击的量子通信系统",
+  "description": "包含Eve窃听者的量子通信系统，支持拦截重发攻击、分束攻击和光子数分离攻击",
+  "created": "2026-07-07T09:52:06.254201",
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "alice",
+      "label": "Alice (发送方)",
+      "x": 100,
+      "y": 200,
+      "params": {
+        "keyLength": 256,
+        "basisChoice": "Random"
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "single-photon-source",
+      "label": "单光子源",
+      "x": 200,
+      "y": 200,
+      "params": {
+        "wavelength": 1550,
+        "repetitionRate": 1,
+        "darkCount": 100
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "polarization-controller",
+      "label": "偏振控制器",
+      "x": 300,
+      "y": 200,
+      "params": {
+        "rotationAngle": 0,
+        "polarization": "H"
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 400,
+      "y": 200,
+      "params": {
+        "length": 25,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-5",
+      "type": "eve",
+      "label": "Eve (窃听者)",
+      "x": 500,
+      "y": 200,
+      "params": {
+        "attackType": "Intercept-Resend",
+        "attackPower": 0.5
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 600,
+      "y": 200,
+      "params": {
+        "length": 25,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 700,
+      "y": 200,
+      "params": {
+        "basis": "Rectilinear|Z/H",
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-8",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 800,
+      "y": 200,
+      "params": {
+        "efficiency": 80,
+        "darkCountRate": 100,
+        "deadTime": 50
+      }
+    },
+    {
+      "id": "node-9",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 900,
+      "y": 200,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    },
+    {
+      "id": "node-10",
+      "type": "beam-splitter",
+      "label": "分束器",
+      "x": 500,
+      "y": 350,
+      "params": {
+        "splitRatio": 50,
+        "type": "50:50"
+      }
+    },
+    {
+      "id": "node-11",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 400,
+      "y": 450,
+      "params": {
+        "efficiency": 70,
+        "darkCountRate": 500,
+        "deadTime": 100
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "node-1",
+      "to": "node-2",
+      "params": {}
+    },
+    {
+      "from": "node-2",
+      "to": "node-3",
+      "params": {}
+    },
+    {
+      "from": "node-3",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-5",
+      "params": {}
+    },
+    {
+      "from": "node-5",
+      "to": "node-6",
+      "params": {}
+    },
+    {
+      "from": "node-6",
+      "to": "node-7",
+      "params": {}
+    },
+    {
+      "from": "node-7",
+      "to": "node-8",
+      "params": {}
+    },
+    {
+      "from": "node-8",
+      "to": "node-9",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-10",
+      "params": {}
+    },
+    {
+      "from": "node-10",
+      "to": "node-11",
+      "params": {
+        "port": "out-1"
+      }
+    },
+    {
+      "from": "node-10",
+      "to": "node-5",
+      "params": {
+        "port": "out-2"
+      }
+    }
+  ],
+  "simulation": {
+    "protocol": "BB84",
+    "keyLength": 256,
+    "noiseModel": "depolarizing",
+    "runCount": 100
+  }
+}

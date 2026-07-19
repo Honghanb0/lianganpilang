@@ -1,0 +1,86 @@
+{
+  "name": "quantum-encryption-simulator",
+  "productName": "量安辟浪",
+  "version": "2.3.0",
+  "description": "量安辟浪 - 量子加密通信仿真平台 v2.3\n架构: Electron + Python + WebGL",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder --win --x64",
+    "build:dir": "electron-builder --win --x64 --dir",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "author": {
+    "name": "量子安全研究团队"
+  },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "electron-log": "^5.2.0"
+  },
+  "build": {
+    "appId": "com.quantum.simulator",
+    "productName": "量安辟浪",
+    "copyright": "Copyright (c) 2024-2026 量子安全研究团队",
+    "directories": {
+      "output": "build_output",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "python-core/**/*",
+      "topologies/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "python-core",
+        "to": "app/python-core",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "topologies",
+        "to": "app/topologies",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": true,
+      "language": "2052",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "量安辟浪"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
+    },
+    "asar": false
+  }
+}

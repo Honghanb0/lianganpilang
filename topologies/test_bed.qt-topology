@@ -1,0 +1,312 @@
+{
+  "version": "2.1.0",
+  "name": "量子网络安全测试平台",
+  "description": "综合性量子网络测试平台，包含多种量子设备和攻击场景，用于安全性能评估",
+  "created": "2026-07-07T09:52:06.256022",
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "alice",
+      "label": "Alice (发送方)",
+      "x": 100,
+      "y": 200,
+      "params": {
+        "keyLength": 256,
+        "basisChoice": "Random"
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "single-photon-source",
+      "label": "单光子源",
+      "x": 200,
+      "y": 200,
+      "params": {
+        "wavelength": 1550,
+        "repetitionRate": 1,
+        "darkCount": 100
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "entangled-source",
+      "label": "纠缠态源",
+      "x": 200,
+      "y": 350,
+      "params": {
+        "entangledType": "Bell|Phi+",
+        "fidelity": 0.95
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "polarization-controller",
+      "label": "偏振控制器",
+      "x": 300,
+      "y": 200,
+      "params": {
+        "rotationAngle": 0,
+        "polarization": "H"
+      }
+    },
+    {
+      "id": "node-5",
+      "type": "phase-modulator",
+      "label": "相位调制器",
+      "x": 300,
+      "y": 350,
+      "params": {
+        "phaseShift": 0,
+        "modulationSpeed": 10
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "beam-splitter",
+      "label": "分束器",
+      "x": 420,
+      "y": 275,
+      "params": {
+        "splitRatio": 50,
+        "type": "50:50"
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 550,
+      "y": 200,
+      "params": {
+        "length": 10,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-8",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 550,
+      "y": 350,
+      "params": {
+        "length": 10,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-9",
+      "type": "attenuator",
+      "label": "衰减器",
+      "x": 650,
+      "y": 200,
+      "params": {
+        "attenuation": 30,
+        "insertionLoss": 3
+      }
+    },
+    {
+      "id": "node-10",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 750,
+      "y": 200,
+      "params": {
+        "basis": "Rectilinear|Z/H",
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-11",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 750,
+      "y": 350,
+      "params": {
+        "basis": "Diagonal|D/A",
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-12",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 850,
+      "y": 200,
+      "params": {
+        "efficiency": 80,
+        "darkCountRate": 100,
+        "deadTime": 50
+      }
+    },
+    {
+      "id": "node-13",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 850,
+      "y": 350,
+      "params": {
+        "efficiency": 80,
+        "darkCountRate": 100,
+        "deadTime": 50
+      }
+    },
+    {
+      "id": "node-14",
+      "type": "bell-measurement",
+      "label": "Bell态测量",
+      "x": 650,
+      "y": 350,
+      "params": {
+        "measurementType": "Complete|Bell",
+        "efficiency": 85
+      }
+    },
+    {
+      "id": "node-15",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 950,
+      "y": 200,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    },
+    {
+      "id": "node-16",
+      "type": "eve",
+      "label": "Eve (窃听者)",
+      "x": 500,
+      "y": 450,
+      "params": {
+        "attackType": "Beam-Split",
+        "attackPower": 0.3
+      }
+    },
+    {
+      "id": "node-17",
+      "type": "data-processor",
+      "label": "数据处理中心",
+      "x": 600,
+      "y": 450,
+      "params": {
+        "processingMode": "Real-time",
+        "bufferSize": 10000
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "node-1",
+      "to": "node-2",
+      "params": {}
+    },
+    {
+      "from": "node-1",
+      "to": "node-3",
+      "params": {}
+    },
+    {
+      "from": "node-2",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-3",
+      "to": "node-5",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-6",
+      "params": {
+        "port": "in-1"
+      }
+    },
+    {
+      "from": "node-5",
+      "to": "node-6",
+      "params": {
+        "port": "in-2"
+      }
+    },
+    {
+      "from": "node-6",
+      "to": "node-7",
+      "params": {
+        "port": "out-1"
+      }
+    },
+    {
+      "from": "node-6",
+      "to": "node-8",
+      "params": {
+        "port": "out-2"
+      }
+    },
+    {
+      "from": "node-7",
+      "to": "node-9",
+      "params": {}
+    },
+    {
+      "from": "node-9",
+      "to": "node-10",
+      "params": {}
+    },
+    {
+      "from": "node-10",
+      "to": "node-12",
+      "params": {}
+    },
+    {
+      "from": "node-12",
+      "to": "node-15",
+      "params": {}
+    },
+    {
+      "from": "node-8",
+      "to": "node-11",
+      "params": {}
+    },
+    {
+      "from": "node-11",
+      "to": "node-13",
+      "params": {}
+    },
+    {
+      "from": "node-8",
+      "to": "node-14",
+      "params": {
+        "port": "photon-a"
+      }
+    },
+    {
+      "from": "node-5",
+      "to": "node-14",
+      "params": {
+        "port": "photon-b"
+      }
+    },
+    {
+      "from": "node-7",
+      "to": "node-16",
+      "params": {
+        "monitor": true
+      }
+    },
+    {
+      "from": "node-14",
+      "to": "node-17",
+      "params": {}
+    }
+  ],
+  "simulation": {
+    "protocol": "BB84",
+    "keyLength": 256,
+    "noiseModel": "depolarizing",
+    "runCount": 100
+  }
+}

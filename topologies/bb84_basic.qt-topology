@@ -1,0 +1,126 @@
+{
+  "version": "2.1.0",
+  "name": "BB84基础量子密钥分发系统",
+  "description": "标准BB84协议的基础实现，包含Alice发送方、单光子源、偏振控制器、光纤信道、偏振分析器、单光子探测器和Bob接收方",
+  "created": "2026-07-07T09:52:06.250408",
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "alice",
+      "label": "Alice (发送方)",
+      "x": 100,
+      "y": 200,
+      "params": {
+        "keyLength": 256,
+        "basisChoice": "Random"
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "single-photon-source",
+      "label": "单光子源",
+      "x": 200,
+      "y": 200,
+      "params": {
+        "wavelength": 1550,
+        "repetitionRate": 1,
+        "darkCount": 100
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "polarization-controller",
+      "label": "偏振控制器",
+      "x": 300,
+      "y": 200,
+      "params": {
+        "rotationAngle": 0,
+        "polarization": "H"
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 450,
+      "y": 200,
+      "params": {
+        "length": 50,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-5",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 600,
+      "y": 200,
+      "params": {
+        "basis": "Rectilinear|Z/H",
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 700,
+      "y": 200,
+      "params": {
+        "efficiency": 80,
+        "darkCountRate": 100,
+        "deadTime": 50
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 800,
+      "y": 200,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "node-1",
+      "to": "node-2",
+      "params": {}
+    },
+    {
+      "from": "node-2",
+      "to": "node-3",
+      "params": {}
+    },
+    {
+      "from": "node-3",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-5",
+      "params": {}
+    },
+    {
+      "from": "node-5",
+      "to": "node-6",
+      "params": {}
+    },
+    {
+      "from": "node-6",
+      "to": "node-7",
+      "params": {}
+    }
+  ],
+  "simulation": {
+    "protocol": "BB84",
+    "keyLength": 256,
+    "noiseModel": "depolarizing",
+    "runCount": 100
+  }
+}

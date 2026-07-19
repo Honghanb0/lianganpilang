@@ -1,0 +1,161 @@
+{
+  "version": "2.1.0",
+  "name": "量子中继器网络",
+  "description": "长距离量子通信网络，包含量子中继器和量子存储器，支持纠缠交换和纠缠纯化",
+  "created": "2026-07-07T09:52:06.252084",
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "alice",
+      "label": "Alice (发送方)",
+      "x": 100,
+      "y": 200,
+      "params": {
+        "keyLength": 512,
+        "basisChoice": "Random"
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "single-photon-source",
+      "label": "单光子源",
+      "x": 200,
+      "y": 200,
+      "params": {
+        "wavelength": 1550,
+        "repetitionRate": 2,
+        "darkCount": 50
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 350,
+      "y": 200,
+      "params": {
+        "length": 100,
+        "attenuation": 0.2,
+        "noise": 0.02
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "quantum-repeater",
+      "label": "量子中继器",
+      "x": 500,
+      "y": 200,
+      "params": {
+        "entanglementSwapping": true,
+        "purification": true,
+        "purificationRounds": 3
+      }
+    },
+    {
+      "id": "node-5",
+      "type": "quantum-memory",
+      "label": "量子存储器",
+      "x": 500,
+      "y": 350,
+      "params": {
+        "storageTime": 10,
+        "fidelity": 0.95,
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 650,
+      "y": 200,
+      "params": {
+        "length": 100,
+        "attenuation": 0.2,
+        "noise": 0.02
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 800,
+      "y": 200,
+      "params": {
+        "basis": "Rectilinear|Z/H",
+        "efficiency": 95
+      }
+    },
+    {
+      "id": "node-8",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 900,
+      "y": 200,
+      "params": {
+        "efficiency": 85,
+        "darkCountRate": 50,
+        "deadTime": 30
+      }
+    },
+    {
+      "id": "node-9",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 1000,
+      "y": 200,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "node-1",
+      "to": "node-2",
+      "params": {}
+    },
+    {
+      "from": "node-2",
+      "to": "node-3",
+      "params": {}
+    },
+    {
+      "from": "node-3",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-5",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-6",
+      "params": {}
+    },
+    {
+      "from": "node-6",
+      "to": "node-7",
+      "params": {}
+    },
+    {
+      "from": "node-7",
+      "to": "node-8",
+      "params": {}
+    },
+    {
+      "from": "node-8",
+      "to": "node-9",
+      "params": {}
+    }
+  ],
+  "simulation": {
+    "protocol": "BB84",
+    "keyLength": 512,
+    "noiseModel": "depolarizing",
+    "runCount": 100
+  }
+}

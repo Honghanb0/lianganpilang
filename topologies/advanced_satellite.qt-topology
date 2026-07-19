@@ -1,0 +1,237 @@
+{
+  "version": "2.1.0",
+  "name": "高级卫星量子通信系统",
+  "description": "复杂的卫星量子通信网络，包含卫星中继、量子存储器和地面站，支持高密钥率传输",
+  "created": "2026-07-07T09:52:06.256602",
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "alice",
+      "label": "Alice (发送方)",
+      "x": 100,
+      "y": 400,
+      "params": {
+        "keyLength": 512,
+        "basisChoice": "Random"
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "single-photon-source",
+      "label": "单光子源",
+      "x": 200,
+      "y": 400,
+      "params": {
+        "wavelength": 1550,
+        "repetitionRate": 10,
+        "darkCount": 50
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "laser-source",
+      "label": "激光源",
+      "x": 200,
+      "y": 350,
+      "params": {
+        "power": 50,
+        "wavelength": 532
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "free-space-channel",
+      "label": "自由空间信道",
+      "x": 350,
+      "y": 250,
+      "params": {
+        "distance": 1200,
+        "atmosphericLoss": 8,
+        "turbulence": 0.3
+      }
+    },
+    {
+      "id": "node-5",
+      "type": "quantum-memory",
+      "label": "量子存储器",
+      "x": 500,
+      "y": 100,
+      "params": {
+        "storageTime": 500,
+        "fidelity": 0.95,
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "quantum-repeater",
+      "label": "量子中继器",
+      "x": 500,
+      "y": 200,
+      "params": {
+        "entanglementSwapping": true,
+        "purification": true,
+        "purificationRounds": 5
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "free-space-channel",
+      "label": "自由空间信道",
+      "x": 650,
+      "y": 250,
+      "params": {
+        "distance": 1200,
+        "atmosphericLoss": 8,
+        "turbulence": 0.3
+      }
+    },
+    {
+      "id": "node-8",
+      "type": "polarization-controller",
+      "label": "偏振控制器",
+      "x": 800,
+      "y": 350,
+      "params": {
+        "rotationAngle": 0,
+        "polarization": "H"
+      }
+    },
+    {
+      "id": "node-9",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 900,
+      "y": 400,
+      "params": {
+        "basis": "Rectilinear|Z/H",
+        "efficiency": 95
+      }
+    },
+    {
+      "id": "node-10",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 1000,
+      "y": 400,
+      "params": {
+        "efficiency": 85,
+        "darkCountRate": 50,
+        "deadTime": 30
+      }
+    },
+    {
+      "id": "node-11",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 1100,
+      "y": 400,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    },
+    {
+      "id": "node-12",
+      "type": "eve",
+      "label": "Eve (窃听者)",
+      "x": 500,
+      "y": 350,
+      "params": {
+        "attackType": "Intercept-Resend",
+        "attackPower": 0.4
+      }
+    },
+    {
+      "id": "node-13",
+      "type": "data-processor",
+      "label": "数据处理中心",
+      "x": 500,
+      "y": 450,
+      "params": {
+        "processingMode": "Real-time",
+        "bufferSize": 100000
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "node-1",
+      "to": "node-2",
+      "params": {}
+    },
+    {
+      "from": "node-1",
+      "to": "node-3",
+      "params": {}
+    },
+    {
+      "from": "node-2",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-3",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-5",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-6",
+      "params": {}
+    },
+    {
+      "from": "node-5",
+      "to": "node-6",
+      "params": {}
+    },
+    {
+      "from": "node-6",
+      "to": "node-7",
+      "params": {}
+    },
+    {
+      "from": "node-7",
+      "to": "node-8",
+      "params": {}
+    },
+    {
+      "from": "node-8",
+      "to": "node-9",
+      "params": {}
+    },
+    {
+      "from": "node-9",
+      "to": "node-10",
+      "params": {}
+    },
+    {
+      "from": "node-10",
+      "to": "node-11",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-12",
+      "params": {
+        "monitor": true
+      }
+    },
+    {
+      "from": "node-6",
+      "to": "node-13",
+      "params": {}
+    }
+  ],
+  "simulation": {
+    "protocol": "BB84",
+    "keyLength": 512,
+    "noiseModel": "atmospheric",
+    "runCount": 100
+  }
+}

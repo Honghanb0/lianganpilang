@@ -1,0 +1,165 @@
+{
+  "version": "2.1.0",
+  "name": "卫星量子通信系统",
+  "description": "基于自由空间信道的卫星量子通信网络，包含地面站和卫星节点，模拟星地量子通信",
+  "created": "2026-07-07T09:52:06.252635",
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "alice",
+      "label": "Alice (发送方)",
+      "x": 100,
+      "y": 400,
+      "params": {
+        "keyLength": 256,
+        "basisChoice": "Random"
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "single-photon-source",
+      "label": "单光子源",
+      "x": 200,
+      "y": 400,
+      "params": {
+        "wavelength": 1550,
+        "repetitionRate": 5,
+        "darkCount": 100
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "laser-source",
+      "label": "激光源",
+      "x": 200,
+      "y": 350,
+      "params": {
+        "power": 10,
+        "wavelength": 780
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "free-space-channel",
+      "label": "自由空间信道",
+      "x": 400,
+      "y": 250,
+      "params": {
+        "distance": 500,
+        "atmosphericLoss": 5,
+        "turbulence": 0.2
+      }
+    },
+    {
+      "id": "node-5",
+      "type": "quantum-memory",
+      "label": "量子存储器",
+      "x": 500,
+      "y": 100,
+      "params": {
+        "storageTime": 100,
+        "fidelity": 0.92,
+        "efficiency": 85
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "free-space-channel",
+      "label": "自由空间信道",
+      "x": 600,
+      "y": 250,
+      "params": {
+        "distance": 500,
+        "atmosphericLoss": 5,
+        "turbulence": 0.2
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 800,
+      "y": 400,
+      "params": {
+        "basis": "Rectilinear|Z/H",
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-8",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 900,
+      "y": 400,
+      "params": {
+        "efficiency": 80,
+        "darkCountRate": 200,
+        "deadTime": 100
+      }
+    },
+    {
+      "id": "node-9",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 1000,
+      "y": 400,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "node-1",
+      "to": "node-2",
+      "params": {}
+    },
+    {
+      "from": "node-1",
+      "to": "node-3",
+      "params": {}
+    },
+    {
+      "from": "node-2",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-3",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-5",
+      "params": {}
+    },
+    {
+      "from": "node-5",
+      "to": "node-6",
+      "params": {}
+    },
+    {
+      "from": "node-6",
+      "to": "node-7",
+      "params": {}
+    },
+    {
+      "from": "node-7",
+      "to": "node-8",
+      "params": {}
+    },
+    {
+      "from": "node-8",
+      "to": "node-9",
+      "params": {}
+    }
+  ],
+  "simulation": {
+    "protocol": "BB84",
+    "keyLength": 256,
+    "noiseModel": "atmospheric",
+    "runCount": 100
+  }
+}

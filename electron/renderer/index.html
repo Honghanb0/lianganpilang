@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: ws: wss:;">
+    <title>量安辟浪 - 量子加密通信仿真平台</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/topology.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">⚛</span>
+                <span class="logo-text">量安辟浪</span>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="protocol">协议仿真</button>
+                <button class="nav-tab" data-tab="topology">拓扑编辑</button>
+                <button class="nav-tab" data-tab="attack">攻击模拟</button>
+                <button class="nav-tab" data-tab="visualization">可视化</button>
+            </nav>
+            <div class="header-actions">
+                <button class="settings-btn" id="settings-btn" title="设置">
+                    <span class="settings-icon">⚙</span>
+                </button>
+                <span class="version" id="version">v2.3.0</span>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 协议仿真面板 -->
+            <section class="panel active" id="panel-protocol">
+                <div class="panel-header">
+                    <h2>量子密钥分发协议仿真</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="control-panel">
+                        <div class="control-group">
+                            <label>协议类型</label>
+                            <select id="protocol-select">
+                                <option value="bb84">BB84 协议</option>
+                                <option value="e91">E91 协议</option>
+                                <option value="bb92">BB92 协议</option>
+                                <option value="b92">B92 协议</option>
+                                <option value="sixstate">六态协议</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label>密钥长度</label>
+                            <input type="range" id="key-length" min="4" max="128" value="40">
+                            <span class="value-display" id="key-length-value">40</span>
+                        </div>
+                        <div class="control-group">
+                            <label>噪声概率</label>
+                            <input type="range" id="noise-prob" min="0" max="100" value="5">
+                            <span class="value-display" id="noise-prob-value">5%</span>
+                        </div>
+                        <div class="control-group">
+                            <label>攻击场景</label>
+                            <select id="attack-scenario">
+                                <option value="none">无攻击</option>
+                                <option value="pns">光子数分离(PNS)攻击</option>
+                                <option value="mitm">中间人(MITM)攻击</option>
+                                <option value="trojan">特洛伊木马攻击</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" id="run-simulation">
+                            <span class="btn-icon">▶</span>
+                            运行仿真
+                        </button>
+                    </div>
+
+                    <div class="simulation-results">
+                        <div class="result-card">
+                            <h3>仿真参数</h3>
+                            <div class="result-content" id="params-result">
+                                <div class="param-item">
+                                    <span class="param-label">协议:</span>
+                                    <span class="param-value" id="param-protocol">BB84</span>
+                                </div>
+                                <div class="param-item">
+                                    <span class="param-label">密钥长度:</span>
+                                    <span class="param-value" id="param-key-length">-</span>
+                                </div>
+                                <div class="param-item">
+                                    <span class="param-label">噪声概率:</span>
+                                    <span class="param-value" id="param-noise">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-card">
+                            <h3>仿真结果</h3>
+                            <div class="result-content" id="simulation-result">
+                                <div class="stat-grid">
+                                    <div class="stat-item">
+                                        <span class="stat-value" id="stat-sifted-length">-</span>
+                                        <span class="stat-label">筛选后密钥长度</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-value" id="stat-final-length">-</span>
+                                        <span class="stat-label">最终密钥长度</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-value" id="stat-error-rate">-</span>
+                                        <span class="stat-label">量子误码率(QBER)</span>
+                                    </div>
+                                    <div class="stat-item">
+                                        <span class="stat-value" id="stat-security">-</span>
+                                        <span class="stat-label">安全等级</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-card wide">
+                            <h3>生成的密钥</h3>
+                            <div class="key-display" id="key-display">
+                                <code id="final-key">等待仿真...</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 增强版拓扑编辑面板 -->
+            <section class="panel" id="panel-topology">
+                <div class="panel-header">
+                    <h2>量子通信拓扑编辑器</h2>
+                    <div class="panel-actions">
+                        <button class="btn-small" id="topology-new" title="新建拓扑">
+                            <span class="btn-icon">📄</span> 新建
+                        </button>
+                        <button class="btn-small" id="topology-open" title="打开拓扑">
+                            <span class="btn-icon">📂</span> 打开
+                        </button>
+                        <select id="topology-preset-select" class="preset-select" title="导入预设拓扑">
+                            <option value="">📥 导入预设</option>
+                            <option value="bb84_basic">BB84 基础</option>
+                            <option value="advanced_satellite">卫星量子网络</option>
+                            <option value="entanglement_based">纠缠分发 (E91)</option>
+                            <option value="decoy_state">诱饵态协议</option>
+                            <option value="quantum_repeater">量子中继器</option>
+                            <option value="multi_user">多用户网络</option>
+                            <option value="with_eve">攻击场景</option>
+                        </select>
+                        <button class="btn-small" id="topology-save" title="保存拓扑">
+                            <span class="btn-icon">💾</span> 保存
+                        </button>
+                        <button class="btn-small" id="topology-export" title="导出配置">
+                            <span class="btn-icon">📤</span> 导出
+                        </button>
+                        <div class="separator"></div>
+                        <button class="btn-small" id="topology-run" title="运行仿真">
+                            <span class="btn-icon">▶</span> 运行
+                        </button>
+                        <button class="btn-small" id="clear-topology" title="清空画布">
+                            <span class="btn-icon">🗑️</span> 清空
+                        </button>
+                    </div>
+                </div>
+                <div class="topology-container">
+                    <!-- 左侧元件面板 -->
+                    <div class="component-palette" id="component-palette">
+                        <div class="palette-header">
+                            <span>元件库</span>
+                        </div>
+                        <div class="palette-search">
+                            <input type="text" id="component-search" placeholder="搜索元件...">
+                        </div>
+                        <div class="palette-content">
+                            <!-- 量子制备设备 -->
+                            <div class="component-category" data-category="prep">
+                                <div class="category-header">
+                                    <span class="category-icon">🔬</span>
+                                    <span>量子制备</span>
+                                    <span class="category-arrow">▼</span>
+                                </div>
+                                <div class="category-items">
+                                    <div class="component-item" draggable="true" data-type="single-photon-source" data-category="prep">
+                                        <div class="component-icon prep-icon"></div>
+                                        <span>单光子源</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="entangled-source" data-category="prep">
+                                        <div class="component-icon entangle-icon"></div>
+                                        <span>纠缠态源</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="laser-source" data-category="prep">
+                                        <div class="component-icon laser-icon"></div>
+                                        <span>激光源</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="decoy-source" data-category="prep">
+                                        <div class="component-icon decoy-icon"></div>
+                                        <span>诱饵态源</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 量子控制设备 -->
+                            <div class="component-category" data-category="control">
+                                <div class="category-header">
+                                    <span class="category-icon">🎛️</span>
+                                    <span>量子控制</span>
+                                    <span class="category-arrow">▼</span>
+                                </div>
+                                <div class="category-items">
+                                    <div class="component-item" draggable="true" data-type="polarization-controller" data-category="control">
+                                        <div class="component-icon polar-ctrl-icon"></div>
+                                        <span>偏振控制器</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="phase-modulator" data-category="control">
+                                        <div class="component-icon phase-mod-icon"></div>
+                                        <span>相位调制器</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="attenuator" data-category="control">
+                                        <div class="component-icon atten-icon"></div>
+                                        <span>衰减器</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="wdm" data-category="control">
+                                        <div class="component-icon wdm-icon"></div>
+                                        <span>波分复用器</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="beam-splitter" data-category="control">
+                                        <div class="component-icon bs-icon"></div>
+                                        <span>分束器</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 量子测量设备 -->
+                            <div class="component-category" data-category="measure">
+                                <div class="category-header">
+                                    <span class="category-icon">📡</span>
+                                    <span>量子测量</span>
+                                    <span class="category-arrow">▼</span>
+                                </div>
+                                <div class="category-items">
+                                    <div class="component-item" draggable="true" data-type="single-photon-detector" data-category="measure">
+                                        <div class="component-icon spd-icon"></div>
+                                        <span>单光子探测器</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="polarization-analyzer" data-category="measure">
+                                        <div class="component-icon pol-analyzer-icon"></div>
+                                        <span>偏振分析器</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="bell-measurement" data-category="measure">
+                                        <div class="component-icon bell-icon"></div>
+                                        <span>Bell态测量</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="homodyne-detector" data-category="measure">
+                                        <div class="component-icon homodyne-icon"></div>
+                                        <span>平衡零差探测器</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 量子传输设备 -->
+                            <div class="component-category" data-category="trans">
+                                <div class="category-header">
+                                    <span class="category-icon">🌐</span>
+                                    <span>量子传输</span>
+                                    <span class="category-arrow">▼</span>
+                                </div>
+                                <div class="category-items">
+                                    <div class="component-item" draggable="true" data-type="fiber-channel" data-category="trans">
+                                        <div class="component-icon fiber-icon"></div>
+                                        <span>光纤信道</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="free-space-channel" data-category="trans">
+                                        <div class="component-icon freespace-icon"></div>
+                                        <span>自由空间信道</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="quantum-memory" data-category="trans">
+                                        <div class="component-icon qmem-icon"></div>
+                                        <span>量子存储器</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="quantum-repeater" data-category="trans">
+                                        <div class="component-icon repeater-icon"></div>
+                                        <span>量子中继器</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="trusted-relay" data-category="trans">
+                                        <div class="component-icon relay-icon"></div>
+                                        <span>可信中继</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- 经典设备 -->
+                            <div class="component-category" data-category="classic">
+                                <div class="category-header">
+                                    <span class="category-icon">💻</span>
+                                    <span>经典设备</span>
+                                    <span class="category-arrow">▼</span>
+                                </div>
+                                <div class="category-items">
+                                    <div class="component-item" draggable="true" data-type="alice" data-category="classic">
+                                        <div class="component-icon alice-icon"></div>
+                                        <span>Alice (发送方)</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="bob" data-category="classic">
+                                        <div class="component-icon bob-icon"></div>
+                                        <span>Bob (接收方)</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="eve" data-category="classic">
+                                        <div class="component-icon eve-icon"></div>
+                                        <span>Eve (窃听者)</span>
+                                    </div>
+                                    <div class="component-item" draggable="true" data-type="data-processor" data-category="classic">
+                                        <div class="component-icon data-icon"></div>
+                                        <span>数据处理中心</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 中间画布区域 -->
+                    <div class="topology-canvas-wrapper" id="topology-canvas-wrapper">
+                        <div class="canvas-toolbar">
+                            <div class="tool-group">
+                                <button class="tool-btn active" id="tool-select" title="选择工具 (V)">
+                                    <span>⬚</span>
+                                </button>
+                                <button class="tool-btn" id="tool-connect" title="连接工具 (C)">
+                                    <span>🔗</span>
+                                </button>
+                                <button class="tool-btn" id="tool-delete" title="删除工具 (D)">
+                                    <span>🗑️</span>
+                                </button>
+                            </div>
+                            <div class="tool-group">
+                                <button class="tool-btn" id="tool-zoom-in" title="放大 (+)">
+                                    <span>🔍+</span>
+                                </button>
+                                <button class="tool-btn" id="tool-zoom-out" title="缩小 (-)">
+                                    <span>🔍-</span>
+                                </button>
+                                <button class="tool-btn" id="tool-fit" title="适应画布">
+                                    <span>⊡</span>
+                                </button>
+                            </div>
+                            <div class="tool-group">
+                                <button class="tool-btn" id="tool-grid" title="显示/隐藏网格">
+                                    <span>▦</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="topology-canvas" id="topology-canvas">
+                            <svg id="topology-svg" width="100%" height="100%">
+                                <defs>
+                                    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                        <polygon points="0 0, 10 3.5, 0 7" fill="#667eea"/>
+                                    </marker>
+                                    <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                        <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+                                    </marker>
+                                    <marker id="arrowhead-red" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                        <polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/>
+                                    </marker>
+                                    <!-- 网格图案 -->
+                                    <pattern id="grid-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#2a2a4a" stroke-width="0.5"/>
+                                    </pattern>
+                                </defs>
+                                <!-- 网格背景 -->
+                                <rect id="grid-bg" width="100%" height="100%" fill="url(#grid-pattern)" class="grid-bg"/>
+                                <g id="links"></g>
+                                <g id="nodes"></g>
+                            </svg>
+                            <!-- 临时连接线 -->
+                            <svg id="temp-link-svg" width="100%" height="100%">
+                                <line id="temp-link-line" x1="0" y1="0" x2="0" y2="0" stroke="#667eea" stroke-width="2" stroke-dasharray="5,5" style="display:none"/>
+                            </svg>
+                        </div>
+                        <div class="canvas-info">
+                            <span id="zoom-level">100%</span>
+                            <span class="separator">|</span>
+                            <span id="mouse-pos">X: 0, Y: 0</span>
+                            <span class="separator">|</span>
+                            <span id="node-count-display">节点: 0</span>
+                            <span class="separator">|</span>
+                            <span id="link-count-display">链路: 0</span>
+                        </div>
+                    </div>
+
+                    <!-- 右侧属性面板 -->
+                    <div class="property-panel" id="property-panel">
+                        <div class="property-header">
+                            <span>属性</span>
+                            <button class="close-btn" id="close-properties">×</button>
+                        </div>
+                        <div class="property-content" id="property-content">
+                            <div class="no-selection">
+                                <p>请选择一个元件查看属性</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 攻击模拟面板 -->
+            <section class="panel" id="panel-attack">
+                <div class="panel-header">
+                    <h2>量子攻击模拟</h2>
+                </div>
+                <div class="panel-body">
+                    <div class="attack-grid">
+                        <div class="attack-card" data-attack="shor">
+                            <div class="attack-icon">🔐</div>
+                            <h3>Shor算法攻击</h3>
+                            <p>分解大整数，威胁RSA加密</p>
+                            <button class="btn-attack" data-attack="shor">执行攻击</button>
+                        </div>
+                        <div class="attack-card" data-attack="grover">
+                            <div class="attack-icon">🔍</div>
+                            <h3>Grover算法攻击</h3>
+                            <p>加速对称密钥搜索</p>
+                            <button class="btn-attack" data-attack="grover">执行攻击</button>
+                        </div>
+                        <div class="attack-card" data-attack="pns">
+                            <div class="attack-icon">📡</div>
+                            <h3>PNS攻击</h3>
+                            <p>光子数分离攻击</p>
+                            <button class="btn-attack" data-attack="pns">执行攻击</button>
+                        </div>
+                        <div class="attack-card" data-attack="mitm">
+                            <div class="attack-icon">👤</div>
+                            <h3>中间人攻击</h3>
+                            <p>协议层攻击</p>
+                            <button class="btn-attack" data-attack="mitm">执行攻击</button>
+                        </div>
+                    </div>
+                    <div class="attack-results" id="attack-results">
+                        <h3>攻击结果</h3>
+                        <div class="result-placeholder">请选择攻击类型执行仿真</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 统一可视化面板 -->
+            <section class="panel" id="panel-visualization">
+                <div class="panel-header">
+                    <h2>量子可视化</h2>
+                    <div class="visualization-tabs">
+                        <button class="viz-tab active" data-viz-type="2d">2D可视化</button>
+                        <button class="viz-tab" data-viz-type="3d">3D可视化</button>
+                    </div>
+                </div>
+                <div class="panel-body visualization-body">
+                    <!-- 左侧：可视化区域 -->
+                    <div class="viz-main-area">
+                        <!-- 2D可视化区域 -->
+                        <div class="viz-2d-container active" id="viz-2d-container">
+                            <div class="viz-2d-tabs">
+                                <button class="viz-2d-tab active" data-viz="bloch">布洛赫球</button>
+                                <button class="viz-2d-tab" data-viz="probability">概率分布</button>
+                                <button class="viz-2d-tab" data-viz="circuit">量子电路</button>
+                            </div>
+                            <div class="viz-canvas-wrapper">
+                                <canvas id="viz-canvas"></canvas>
+                                <div class="viz-controls">
+                                    <button class="btn-small" id="rotate-view">旋转视角</button>
+                                    <button class="btn-small" id="reset-view">重置</button>
+                                </div>
+                            </div>
+                            <div class="viz-info">
+                                <h4>可视化说明</h4>
+                                <p id="viz-description">布洛赫球表示单个量子比特的状态，球面上的每个点对应一个纯量子态。</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 3D可视化区域 -->
+                        <div class="viz-3d-container" id="viz-3d-container">
+                            <div class="viz-3d-header">
+                                <div class="viz-3d-status">
+                                    <span class="status-indicator" id="viz-3d-status-badge"></span>
+                                    <span id="viz-3d-status-text">WebGL已就绪</span>
+                                </div>
+                                <div class="viz-3d-actions">
+                                    <button class="btn-small" id="viz-sync-topology" title="同步拓扑数据">
+                                        <span class="btn-icon">🔄</span> 同步拓扑
+                                    </button>
+                                    <button class="btn-small" id="viz-start-3d" title="启动3D可视化">
+                                        <span>🎮</span> 启动3D
+                                    </button>
+                                    <button class="btn-small" id="viz-fullscreen" title="全屏">
+                                        <span>⛶</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="viz-3d-viewport" id="viz-3d-viewport">
+                                <div class="viz-3d-placeholder" id="viz-3d-placeholder">
+                                    <div class="placeholder-content">
+                                        <div class="placeholder-icon">🌐</div>
+                                        <h3>3D量子网络可视化</h3>
+                                        <p>通过Three.js实现量子网络的3D可视化展示</p>
+                                        <button class="btn-primary" id="viz-start-3d-btn">
+                                            <span>🎮</span> 启动3D可视化
+                                        </button>
+                                    </div>
+                                </div>
+                                <canvas id="viz-3d-canvas" style="width:100%;height:100%;display:block;"></canvas>
+                            </div>
+                            <div class="viz-3d-controls">
+                                <div class="viz-3d-control-section">
+                                    <h4>视角控制</h4>
+                                    <select class="view-select" id="viz-view-select">
+                                        <option value="perspective">透视图</option>
+                                        <option value="top">俯视图</option>
+                                        <option value="front">正视图</option>
+                                        <option value="side">侧视图</option>
+                                    </select>
+                                </div>
+                                <div class="viz-3d-control-section">
+                                    <h4>场景预设</h4>
+                                    <div class="scene-preset-buttons">
+                                        <button class="preset-btn" data-scene="bb84">BB84</button>
+                                        <button class="preset-btn" data-scene="e91">E91</button>
+                                        <button class="preset-btn" data-scene="attack">攻击场景</button>
+                                        <button class="preset-btn" data-scene="custom">自定义</button>
+                                    </div>
+                                </div>
+                                <div class="viz-3d-control-section">
+                                    <h4>显示选项</h4>
+                                    <div class="display-options">
+                                        <label class="option-item">
+                                            <input type="checkbox" id="viz-show-nodes" checked>
+                                            <span>节点</span>
+                                        </label>
+                                        <label class="option-item">
+                                            <input type="checkbox" id="viz-show-links" checked>
+                                            <span>链路</span>
+                                        </label>
+                                        <label class="option-item">
+                                            <input type="checkbox" id="viz-show-particles" checked>
+                                            <span>粒子</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="viz-3d-control-section">
+                                    <h4>动画参数</h4>
+                                    <div class="slider-control">
+                                        <label>速度: <span id="viz-anim-speed-value">1.0x</span></label>
+                                        <input type="range" id="viz-anim-speed" min="0" max="200" value="100">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="viz-3d-metrics">
+                                <div class="metric-row">
+                                    <span class="metric-label">节点:</span>
+                                    <span class="metric-value" id="viz-node-count">0</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">链路:</span>
+                                    <span class="metric-value" id="viz-link-count">0</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">密钥速率:</span>
+                                    <span class="metric-value" id="viz-key-rate">-</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-label">QBER:</span>
+                                    <span class="metric-value" id="viz-qber">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧：AI分析面板 -->
+                    <div class="ai-sidebar" id="ai-sidebar">
+                        <div class="ai-sidebar-header">
+                            <div class="ai-title">
+                                <span class="ai-icon">🤖</span>
+                                <span>AI 分析助手</span>
+                            </div>
+                            <button class="ai-toggle-btn" id="ai-toggle-btn" title="收起/展开">◀</button>
+                        </div>
+                        <div class="ai-sidebar-content" id="ai-sidebar-content">
+                            <div class="ai-quick-actions">
+                                <button class="ai-action-btn" data-action="analyze-topology">
+                                    <span>🔍</span> 分析拓扑
+                                </button>
+                                <button class="ai-action-btn" data-action="analyze-result">
+                                    <span>📊</span> 分析结果
+                                </button>
+                                <button class="ai-action-btn" data-action="optimize">
+                                    <span>⚡</span> 优化建议
+                                </button>
+                                <button class="ai-action-btn" data-action="explain-attack">
+                                    <span>🛡️</span> 攻击解释
+                                </button>
+                            </div>
+                            <div class="ai-chat-messages" id="ai-chat-messages">
+                                <div class="ai-message ai-message-welcome">
+                                    <div class="ai-message-content">
+                                        <p>👋 您好！我是AI分析助手，可以帮助您：</p>
+                                        <ul>
+                                            <li>分析量子网络拓扑结构</li>
+                                            <li>解读仿真结果</li>
+                                            <li>提供安全优化建议</li>
+                                            <li>解释攻击原理</li>
+                                        </ul>
+                                        <p>请选择左侧的操作或输入您的问题。</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ai-input-area">
+                                <textarea id="ai-input" placeholder="输入您的问题..." rows="2"></textarea>
+                                <button class="ai-send-btn" id="ai-send-btn" title="发送">➤</button>
+                            </div>
+                            <div class="ai-settings">
+                                <button class="ai-settings-btn" id="ai-settings-btn" title="AI设置">
+                                    <span>⚙</span>
+                                </button>
+                                <span class="ai-api-status" id="ai-api-status">API未配置</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部状态栏 -->
+        <footer class="footer">
+            <div class="status-left">
+                <span class="status-indicator online"></span>
+                <span id="status-text">就绪</span>
+            </div>
+            <div class="status-right">
+                <span id="sim-time">仿真时间: -</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 加载动画 -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p id="loading-text">正在仿真...</p>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-content settings-modal-content">
+            <div class="modal-header">
+                <h3 id="settings-title">设置</h3>
+                <button class="close-btn" id="close-settings">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <div class="settings-group">
+                        <label for="lang-select" id="lang-label">语言</label>
+                        <select id="lang-select" class="settings-select">
+                            <option value="zh">中文</option>
+                            <option value="en">English</option>
+                            <option value="ja">日本語</option>
+                        </select>
+                    </div>
+                    <div class="settings-group">
+                        <label for="theme-select" id="theme-label">主题</label>
+                        <select id="theme-select" class="settings-select">
+                            <option value="dark" id="theme-dark-option">暗色模式</option>
+                            <option value="light" id="theme-light-option">亮色模式</option>
+                            <option value="eye-care" id="theme-eye-care-option">护眼模式</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-small" id="settings-cancel">取消</button>
+                <button class="btn-primary" id="settings-save">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 拓扑配置弹窗 -->
+    <div class="modal" id="topology-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">拓扑配置</h3>
+                <button class="close-btn" id="close-modal">×</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+            </div>
+            <div class="modal-footer">
+                <button class="btn-small" id="modal-cancel">取消</button>
+                <button class="btn-primary" id="modal-confirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="quantum-lib.js"></script>
+    <script src="js/simulation.js"></script>
+    <script src="js/topology.js"></script>
+    <script src="js/visualization.js"></script>
+    <script src="js/quantum3D.js"></script>
+    <script src="js/ai-assistant.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

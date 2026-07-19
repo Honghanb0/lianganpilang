@@ -1,0 +1,299 @@
+{
+  "version": "2.1.0",
+  "name": "多用户量子通信网络",
+  "description": "支持多用户同时通信的量子网络，使用波分复用技术实现信道共享",
+  "created": "2026-07-07T09:52:06.253534",
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "alice",
+      "label": "Alice (发送方)",
+      "x": 100,
+      "y": 100,
+      "params": {
+        "keyLength": 256,
+        "basisChoice": "Random"
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "single-photon-source",
+      "label": "单光子源",
+      "x": 200,
+      "y": 100,
+      "params": {
+        "wavelength": 1550,
+        "repetitionRate": 1,
+        "darkCount": 100
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "wdm",
+      "label": "波分复用器",
+      "x": 350,
+      "y": 200,
+      "params": {
+        "channels": 4,
+        "channelSpacing": 100
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 500,
+      "y": 100,
+      "params": {
+        "length": 20,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-5",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 500,
+      "y": 200,
+      "params": {
+        "length": 30,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 500,
+      "y": 300,
+      "params": {
+        "length": 40,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 500,
+      "y": 400,
+      "params": {
+        "length": 50,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-8",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 700,
+      "y": 100,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    },
+    {
+      "id": "node-9",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 650,
+      "y": 100,
+      "params": {
+        "basis": "Rectilinear|Z/H",
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-10",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 680,
+      "y": 100,
+      "params": {
+        "efficiency": 80,
+        "darkCountRate": 100,
+        "deadTime": 50
+      }
+    },
+    {
+      "id": "node-11",
+      "type": "data-processor",
+      "label": "数据处理中心",
+      "x": 700,
+      "y": 200,
+      "params": {
+        "processingMode": "Real-time",
+        "bufferSize": 10000
+      }
+    },
+    {
+      "id": "node-12",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 650,
+      "y": 300,
+      "params": {
+        "basis": "Diagonal|D/A",
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-13",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 680,
+      "y": 300,
+      "params": {
+        "efficiency": 80,
+        "darkCountRate": 100,
+        "deadTime": 50
+      }
+    },
+    {
+      "id": "node-14",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 700,
+      "y": 300,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    },
+    {
+      "id": "node-15",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 650,
+      "y": 400,
+      "params": {
+        "basis": "Circular|R/L",
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-16",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 680,
+      "y": 400,
+      "params": {
+        "efficiency": 80,
+        "darkCountRate": 100,
+        "deadTime": 50
+      }
+    },
+    {
+      "id": "node-17",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 700,
+      "y": 400,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "node-1",
+      "to": "node-2",
+      "params": {}
+    },
+    {
+      "from": "node-2",
+      "to": "node-3",
+      "params": {}
+    },
+    {
+      "from": "node-3",
+      "to": "node-4",
+      "params": {
+        "channel": 1
+      }
+    },
+    {
+      "from": "node-3",
+      "to": "node-5",
+      "params": {
+        "channel": 2
+      }
+    },
+    {
+      "from": "node-3",
+      "to": "node-6",
+      "params": {
+        "channel": 3
+      }
+    },
+    {
+      "from": "node-3",
+      "to": "node-7",
+      "params": {
+        "channel": 4
+      }
+    },
+    {
+      "from": "node-4",
+      "to": "node-9",
+      "params": {}
+    },
+    {
+      "from": "node-9",
+      "to": "node-10",
+      "params": {}
+    },
+    {
+      "from": "node-10",
+      "to": "node-8",
+      "params": {}
+    },
+    {
+      "from": "node-5",
+      "to": "node-11",
+      "params": {}
+    },
+    {
+      "from": "node-6",
+      "to": "node-12",
+      "params": {}
+    },
+    {
+      "from": "node-12",
+      "to": "node-13",
+      "params": {}
+    },
+    {
+      "from": "node-13",
+      "to": "node-14",
+      "params": {}
+    },
+    {
+      "from": "node-7",
+      "to": "node-15",
+      "params": {}
+    },
+    {
+      "from": "node-15",
+      "to": "node-16",
+      "params": {}
+    },
+    {
+      "from": "node-16",
+      "to": "node-17",
+      "params": {}
+    }
+  ],
+  "simulation": {
+    "protocol": "BB84",
+    "keyLength": 256,
+    "noiseModel": "depolarizing",
+    "runCount": 100
+  }
+}

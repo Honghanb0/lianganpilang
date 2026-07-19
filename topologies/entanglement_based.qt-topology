@@ -1,0 +1,154 @@
+{
+  "version": "2.1.0",
+  "name": "纠缠态量子通信系统",
+  "description": "基于Bell纠缠态的量子通信系统，包含纠缠态源、双路光纤信道、偏振控制器和Bell态测量装置",
+  "created": "2026-07-07T09:52:06.251505",
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "entangled-source",
+      "label": "纠缠态源",
+      "x": 400,
+      "y": 100,
+      "params": {
+        "entangledType": "Bell|Phi+",
+        "fidelity": 0.95
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 250,
+      "y": 200,
+      "params": {
+        "length": 30,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 550,
+      "y": 200,
+      "params": {
+        "length": 30,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "polarization-controller",
+      "label": "偏振控制器",
+      "x": 150,
+      "y": 300,
+      "params": {
+        "rotationAngle": 0,
+        "polarization": "H"
+      }
+    },
+    {
+      "id": "node-5",
+      "type": "polarization-controller",
+      "label": "偏振控制器",
+      "x": 650,
+      "y": 300,
+      "params": {
+        "rotationAngle": 45,
+        "polarization": "D"
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "alice",
+      "label": "Alice (发送方)",
+      "x": 100,
+      "y": 400,
+      "params": {
+        "keyLength": 256,
+        "basisChoice": "Random"
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 700,
+      "y": 400,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    },
+    {
+      "id": "node-8",
+      "type": "bell-measurement",
+      "label": "Bell态测量",
+      "x": 400,
+      "y": 300,
+      "params": {
+        "measurementType": "Complete|Bell",
+        "efficiency": 85
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "node-1",
+      "to": "node-2",
+      "params": {
+        "port": "photon-a"
+      }
+    },
+    {
+      "from": "node-1",
+      "to": "node-3",
+      "params": {
+        "port": "photon-b"
+      }
+    },
+    {
+      "from": "node-2",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-3",
+      "to": "node-5",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-6",
+      "params": {}
+    },
+    {
+      "from": "node-5",
+      "to": "node-7",
+      "params": {}
+    },
+    {
+      "from": "node-2",
+      "to": "node-8",
+      "params": {
+        "port": "photon-a"
+      }
+    },
+    {
+      "from": "node-3",
+      "to": "node-8",
+      "params": {
+        "port": "photon-b"
+      }
+    }
+  ],
+  "simulation": {
+    "protocol": "E91",
+    "keyLength": 256,
+    "noiseModel": "depolarizing",
+    "runCount": 100
+  }
+}

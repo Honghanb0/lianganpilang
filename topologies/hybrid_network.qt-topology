@@ -1,0 +1,225 @@
+{
+  "version": "2.1.0",
+  "name": "混合量子经典网络",
+  "description": "结合可信中继和量子中继器的混合网络架构，支持经典数据处理和量子态传输",
+  "created": "2026-07-07T09:52:06.255082",
+  "nodes": [
+    {
+      "id": "node-1",
+      "type": "alice",
+      "label": "Alice (发送方)",
+      "x": 100,
+      "y": 300,
+      "params": {
+        "keyLength": 256,
+        "basisChoice": "Random"
+      }
+    },
+    {
+      "id": "node-2",
+      "type": "single-photon-source",
+      "label": "单光子源",
+      "x": 200,
+      "y": 300,
+      "params": {
+        "wavelength": 1550,
+        "repetitionRate": 1,
+        "darkCount": 100
+      }
+    },
+    {
+      "id": "node-3",
+      "type": "polarization-controller",
+      "label": "偏振控制器",
+      "x": 300,
+      "y": 300,
+      "params": {
+        "rotationAngle": 0,
+        "polarization": "H"
+      }
+    },
+    {
+      "id": "node-4",
+      "type": "trusted-relay",
+      "label": "可信中继",
+      "x": 450,
+      "y": 300,
+      "params": {
+        "securityLevel": "High",
+        "bufferSize": 1000
+      }
+    },
+    {
+      "id": "node-5",
+      "type": "quantum-repeater",
+      "label": "量子中继器",
+      "x": 600,
+      "y": 300,
+      "params": {
+        "entanglementSwapping": true,
+        "purification": true,
+        "purificationRounds": 3
+      }
+    },
+    {
+      "id": "node-6",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 375,
+      "y": 300,
+      "params": {
+        "length": 50,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-7",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 525,
+      "y": 300,
+      "params": {
+        "length": 50,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-8",
+      "type": "fiber-channel",
+      "label": "光纤信道",
+      "x": 675,
+      "y": 300,
+      "params": {
+        "length": 50,
+        "attenuation": 0.2,
+        "noise": 0.01
+      }
+    },
+    {
+      "id": "node-9",
+      "type": "polarization-analyzer",
+      "label": "偏振分析器",
+      "x": 750,
+      "y": 300,
+      "params": {
+        "basis": "Rectilinear|Z/H",
+        "efficiency": 90
+      }
+    },
+    {
+      "id": "node-10",
+      "type": "single-photon-detector",
+      "label": "单光子探测器",
+      "x": 850,
+      "y": 300,
+      "params": {
+        "efficiency": 80,
+        "darkCountRate": 100,
+        "deadTime": 50
+      }
+    },
+    {
+      "id": "node-11",
+      "type": "bob",
+      "label": "Bob (接收方)",
+      "x": 950,
+      "y": 300,
+      "params": {
+        "measurementBasis": "Random",
+        "errorCorrection": true
+      }
+    },
+    {
+      "id": "node-12",
+      "type": "data-processor",
+      "label": "数据处理中心",
+      "x": 450,
+      "y": 450,
+      "params": {
+        "processingMode": "Real-time",
+        "bufferSize": 10000
+      }
+    },
+    {
+      "id": "node-13",
+      "type": "data-processor",
+      "label": "数据处理中心",
+      "x": 600,
+      "y": 450,
+      "params": {
+        "processingMode": "Batch",
+        "bufferSize": 100000
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": "node-1",
+      "to": "node-2",
+      "params": {}
+    },
+    {
+      "from": "node-2",
+      "to": "node-3",
+      "params": {}
+    },
+    {
+      "from": "node-3",
+      "to": "node-6",
+      "params": {}
+    },
+    {
+      "from": "node-6",
+      "to": "node-4",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-7",
+      "params": {}
+    },
+    {
+      "from": "node-7",
+      "to": "node-5",
+      "params": {}
+    },
+    {
+      "from": "node-5",
+      "to": "node-8",
+      "params": {}
+    },
+    {
+      "from": "node-8",
+      "to": "node-9",
+      "params": {}
+    },
+    {
+      "from": "node-9",
+      "to": "node-10",
+      "params": {}
+    },
+    {
+      "from": "node-10",
+      "to": "node-11",
+      "params": {}
+    },
+    {
+      "from": "node-4",
+      "to": "node-12",
+      "params": {}
+    },
+    {
+      "from": "node-5",
+      "to": "node-13",
+      "params": {}
+    }
+  ],
+  "simulation": {
+    "protocol": "BB84",
+    "keyLength": 256,
+    "noiseModel": "depolarizing",
+    "runCount": 100
+  }
+}
