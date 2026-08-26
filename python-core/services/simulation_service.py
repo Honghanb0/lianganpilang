@@ -248,15 +248,35 @@ class SimulationService:
             )
     
     def _simulate_shor_attack(self, params: Dict[str, Any]) -> AttackResult:
-        """Shor算法攻击模拟"""
+        """Shor算法攻击模拟
+        
+        Shor算法可以在多项式时间内分解大整数，对RSA构成威胁。
+        需要约4*n个量子比特来分解n位整数。
+        当前量子计算机约有100-1000个物理量子比特。
+        """
         key_size = params.get('key_size', 2048)  # RSA密钥位数
         
-        # Shor算法复杂度 O((log N)^3)
+        # Shor算法复杂度 O((log N)^3 * log log N)
+        # 分解N位数需要的量子比特数约为4*log2(N)
+        # 例如：分解2048位RSA需要约8192个逻辑量子比特
+        required_qubits = 4 * key_size  # 粗略估计
+        
+        # 分解复杂度
         n_value = params.get('n_value', 15)  # 要分解的数
         operations = int(math.pow(math.log(n_value), 3) * 1000)
         
-        # 成功概率（理想情况下接近1，但实际有限制）
-        success_prob = 0.99
+        # 实际Shor算法需要的门操作数近似于多项式复杂度
+        # 门深度约为O(n^3)，其中n是分解数的位数
+        gate_complexity = key_size ** 3
+        
+        # 可行性判断：基于当前量子计算发展水平
+        # 约需要10000个容错量子比特才能分解RSA-2048
+        # 当前(2026年)约1000个物理量子比特，经过纠错约100个逻辑比特
+        feasible_threshold = 10000
+        is_feasible = required_qubits < feasible_threshold
+        
+        # 成功概率（理想情况下接近1，但实际有噪声和错误）
+        success_prob = 0.99 if is_feasible else 0.01
         
         # 成功判定
         success = self.random.random() < success_prob
@@ -265,14 +285,16 @@ class SimulationService:
             attack_type="shor",
             success=success,
             success_probability=success_prob,
-            computation_cost=operations,
+            computation_cost=gate_complexity,
             description=f"Shor算法攻击RSA-{key_size}密钥",
             details={
                 "target": "RSA加密",
-                "operations": operations,
+                "gate_complexity": gate_complexity,
                 "key_size": key_size,
+                "required_qubits": required_qubits,
                 "n_value": n_value,
-                "feasible": key_size < 2048
+                "feasible": is_feasible,
+                "current_capability_note": "当前量子计算机约100-1000个物理量子比特"
             }
         )
     
@@ -438,35 +460,48 @@ class SimulationService:
             return 0.0
     
     def estimate_key_rate(
-        self, 
-        distance: float, 
+        self,
+        distance: float,
         link_type: str,
-        detector_efficiency: float = 0.8
+        detector_efficiency: float = 0.15,
+        qber: float = 0.02
     ) -> float:
         """
         估算密钥生成速率
-        
+
+        R = pulse_freq * (1/2) * eta_D * mu * e^(-mu) * 10^(-alpha*L/10) * [1 - f * H2(QBER)]
+
         Args:
             distance: 距离(km)
             link_type: 链路类型
-            detector_efficiency: 探测器效率
-            
+            detector_efficiency: 探测器效率 (默认0.15，与论文一致)
+            qber: 量子误码率 (默认0.02)
+
         Returns:
-            密钥速率(kbps)
+            密钥速率(bits/s)
         """
-        # 基础频率
-        base_freq = 1e9  # 1 GHz
-        
+        # 论文中的参数
+        pulse_freq = 10e6   # 10 MHz 脉冲频率
+        mu = 0.1           # 平均光子数
+        alpha = 0.2        # 光纤损耗 0.2 dB/km
+        f = 1.2            # 纠错效率
+        eta_d = detector_efficiency
+
         # 路径损耗
         loss = self.calculate_path_loss(distance, link_type)
-        
-        # 透过率
         transmission = math.pow(10, -loss / 10)
-        
-        # 最终速率
-        rate = base_freq * transmission * detector_efficiency
-        
-        # 转换为kbps
-        rate_kbps = rate / 1000
-        
-        return max(0.001, rate_kbps)  # 最小值
+
+        # 二进制熵函数 H2(QBER)
+        def h2(p: float) -> float:
+            if p <= 0 or p >= 1:
+                return 0.0
+            return -p * math.log2(p) - (1 - p) * math.log2(1 - p)
+
+        entropy = h2(qber)
+
+        # 密钥速率公式（包含脉冲频率）
+        # R = pulse_freq * (1/2) * eta_D * mu * e^(-mu) * T * [1 - f * H2(QBER)]
+        rate = (pulse_freq * 0.5 * eta_d * mu * math.exp(-mu) * transmission *
+                max(0, 1 - f * entropy))
+
+        return rate

@@ -1161,7 +1161,7 @@ addNodeAt(x, y, type = null) {
         });
 
         return {
-            version: '2.3.0',
+            version: '2.3.2',
             name: '未命名拓扑',
             created: new Date().toISOString(),
             nodes: nodesArray,

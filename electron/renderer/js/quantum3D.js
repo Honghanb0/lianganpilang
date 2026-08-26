@@ -35,7 +35,10 @@ class Quantum3DVisualization {
         this.showNodes = true;
         this.showLinks = true;
         this.showParticles = true;
-        this.showLabels = false;
+        this.showLabels = true;  // 默认显示设备名称标签
+        
+        // 仿真叙述浮窗
+        this.simulationNarrativeEl = null;
         
         // 攻击状态
         this.attackAnimations = [];
@@ -216,6 +219,295 @@ class Quantum3DVisualization {
     }
     
     /**
+     * 创建仿真叙述浮窗面板
+     */
+    createSimulationNarrativePanel() {
+        const container = this.container || document.getElementById('viz-3d-viewport');
+        if (!container) return;
+        
+        // 如果已存在，先移除
+        const existing = document.getElementById('simulation-narrative');
+        if (existing) existing.remove();
+        
+        // 创建浮窗
+        const panel = document.createElement('div');
+        panel.id = 'simulation-narrative';
+        panel.style.cssText = `
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-size: 13px;
+            line-height: 1.6;
+            max-height: 180px;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            display: none;
+        `;
+        
+        // 标题
+        const title = document.createElement('div');
+        title.id = 'narrative-title';
+        title.style.cssText = `
+            font-weight: 600;
+            font-size: 14px;
+            color: #60a5fa;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        `;
+        title.innerHTML = '<span style="font-size:16px;">📊</span> 仿真过程叙述';
+        panel.appendChild(title);
+        
+        // 内容
+        const content = document.createElement('div');
+        content.id = 'narrative-content';
+        content.style.cssText = 'color: #cbd5e1;';
+        panel.appendChild(content);
+        
+        container.appendChild(panel);
+        this.simulationNarrativeEl = panel;
+        
+        console.log('[Quantum3D] 仿真叙述面板已创建');
+    }
+    
+    /**
+     * 根据当前语言获取翻译文本
+     */
+    getNarrativeText(key, fallback) {
+        if (window.i18n && window.i18n.t) {
+            const translated = window.i18n.t(key);
+            if (translated !== key) return translated;
+        }
+        return fallback;
+    }
+    
+    /**
+     * 显示仿真叙述
+     * @param {Object} simulationData - 仿真数据
+     */
+    showSimulationNarrative(simulationData) {
+        const panel = this.simulationNarrativeEl || document.getElementById('simulation-narrative');
+        if (!panel) return;
+        
+        const lang = window.i18n?.getLang() || 'zh';
+        const content = document.getElementById('narrative-content');
+        const title = document.getElementById('narrative-title');
+        
+        if (!content) return;
+        
+        // 更新标题语言
+        if (title) {
+            title.innerHTML = `<span style="font-size:16px;">📊</span> ${
+                lang === 'zh' ? '仿真过程叙述' :
+                lang === 'ja' ? 'シミュレーション過程' :
+                'Simulation Narrative'
+            }`;
+        }
+        
+        const { protocol, keyLength, noiseProb, qber, siftedKeyLength, finalKeyLength, attackScenario } = simulationData;
+        
+        // 根据语言生成叙述
+        let narrative = '';
+        
+        if (lang === 'zh') {
+            narrative = this.generateChineseNarrative(simulationData);
+        } else if (lang === 'ja') {
+            narrative = this.generateJapaneseNarrative(simulationData);
+        } else {
+            narrative = this.generateEnglishNarrative(simulationData);
+        }
+        
+        content.innerHTML = narrative;
+        panel.style.display = 'block';
+        
+        console.log('[Quantum3D] 仿真叙述已显示:', simulationData);
+    }
+    
+    /**
+     * 生成中文仿真叙述
+     */
+    generateChineseNarrative(data) {
+        const { protocol, keyLength, noiseProb, qber, siftedKeyLength, finalKeyLength, attackScenario } = data;
+        
+        const protocolNames = {
+            'BB84': 'BB84量子密钥分发协议',
+            'E91': 'E91纠缠量子密钥分发协议',
+            'BB92': 'BB92量子密钥分发协议',
+            'B92': 'B92单光子量子密钥分发协议',
+            'SIX_STATE': '六态量子密钥分发协议'
+        };
+        
+        const attackNames = {
+            'NONE': '无攻击',
+            'PNS': '光子数分离(PNS)攻击',
+            'MITM': '中间人(MITM)攻击',
+            'TROJAN': '特洛伊木马攻击'
+        };
+        
+        const protocolName = protocolNames[protocol] || protocol;
+        const attackName = attackNames[attackScenario] || attackScenario || '无攻击';
+        const qberPercent = ((qber || 0) * 100).toFixed(2);
+        
+        let narrative = `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ 协议:</span> ${protocolName}
+        </div>`;
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ 攻击场景:</span> ${attackName}
+        </div>`;
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ 参数设置:</span> 密钥长度=${keyLength}bits, 噪声概率=${noiseProb || 0}
+        </div>`;
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ 仿真结果:</span>
+        </div>`;
+        narrative += `<div style="margin-left:16px;margin-bottom:8px;">
+            • 原始密钥: ${keyLength} bits<br>
+            • 筛选后密钥: ${siftedKeyLength} bits (保留率: ${((siftedKeyLength/keyLength)*100).toFixed(1)}%)<br>
+            • 最终密钥: ${finalKeyLength} bits<br>
+            • 量子误码率(QBER): ${qberPercent}%
+        </div>`;
+        
+        // 安全性评估
+        const security = qber < 0.05 ? '✓ <span style="color:#22c55e;">安全</span>' : 
+                         qber < 0.11 ? '⚠ <span style="color:#f59e0b;">可接受</span>' : 
+                         '✗ <span style="color:#ef4444;">不安全</span>';
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ 安全性:</span> ${security}
+        </div>`;
+        
+        // 攻击影响
+        if (attackScenario && attackScenario !== 'NONE') {
+            if (qber > 0.15) {
+                narrative += `<div style="color:#ef4444;">
+                    ⚠ 检测到潜在窃听！QBER超过安全阈值，建议检查链路安全。
+                </div>`;
+            }
+        }
+        
+        return narrative;
+    }
+    
+    /**
+     * 生成英文仿真叙述
+     */
+    generateEnglishNarrative(data) {
+        const { protocol, keyLength, noiseProb, qber, siftedKeyLength, finalKeyLength, attackScenario } = data;
+        
+        const attackNames = {
+            'NONE': 'No Attack',
+            'PNS': 'Photon Number Splitting (PNS) Attack',
+            'MITM': 'Man-in-the-Middle (MITM) Attack',
+            'TROJAN': 'Trojan Horse Attack'
+        };
+        
+        const qberPercent = ((qber || 0) * 100).toFixed(2);
+        
+        let narrative = `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ Protocol:</span> ${protocol}
+        </div>`;
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ Attack Scenario:</span> ${attackNames[attackScenario] || 'None'}
+        </div>`;
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ Parameters:</span> Key Length=${keyLength}bits, Noise=${noiseProb || 0}
+        </div>`;
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ Results:</span>
+        </div>`;
+        narrative += `<div style="margin-left:16px;margin-bottom:8px;">
+            • Raw Key: ${keyLength} bits<br>
+            • Sifted Key: ${siftedKeyLength} bits (${((siftedKeyLength/keyLength)*100).toFixed(1)}% retained)<br>
+            • Final Key: ${finalKeyLength} bits<br>
+            • QBER: ${qberPercent}%
+        </div>`;
+        
+        const security = qber < 0.05 ? '✓ <span style="color:#22c55e;">Secure</span>' : 
+                         qber < 0.11 ? '⚠ <span style="color:#f59e0b;">Acceptable</span>' : 
+                         '✗ <span style="color:#ef4444;">Insecure</span>';
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ Security:</span> ${security}
+        </div>`;
+        
+        return narrative;
+    }
+    
+    /**
+     * 生成日文仿真叙述
+     */
+    generateJapaneseNarrative(data) {
+        const { protocol, keyLength, noiseProb, qber, siftedKeyLength, finalKeyLength, attackScenario } = data;
+        
+        const attackNames = {
+            'NONE': '攻撃なし',
+            'PNS': '光子数分離(PNS)攻撃',
+            'MITM': '中間者(MITM)攻撃',
+            'TROJAN': 'トロイの木馬攻撃'
+        };
+        
+        const qberPercent = ((qber || 0) * 100).toFixed(2);
+        
+        let narrative = `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ プロトコル:</span> ${protocol}
+        </div>`;
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ 攻撃シナリオ:</span> ${attackNames[attackScenario] || 'なし'}
+        </div>`;
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ パラメータ:</span> 鍵長=${keyLength}bits, ノイズ=${noiseProb || 0}
+        </div>`;
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ 結果:</span>
+        </div>`;
+        narrative += `<div style="margin-left:16px;margin-bottom:8px;">
+            • 生鍵: ${keyLength} bits<br>
+            • 篩い分け後: ${siftedKeyLength} bits (${((siftedKeyLength/keyLength)*100).toFixed(1)}%)<br>
+            • 最終鍵: ${finalKeyLength} bits<br>
+            • QBER: ${qberPercent}%
+        </div>`;
+        
+        const security = qber < 0.05 ? '✓ <span style="color:#22c55e;">安全</span>' : 
+                         qber < 0.11 ? '⚠ <span style="color:#f59e0b;">許容可能</span>' : 
+                         '✗ <span style="color:#ef4444;">不安全</span>';
+        
+        narrative += `<div style="margin-bottom:8px;">
+            <span style="color:#60a5fa;">▶ セキュリティ:</span> ${security}
+        </div>`;
+        
+        return narrative;
+    }
+    
+    /**
+     * 隐藏仿真叙述
+     */
+    hideSimulationNarrative() {
+        const panel = this.simulationNarrativeEl || document.getElementById('simulation-narrative');
+        if (panel) {
+            panel.style.display = 'none';
+        }
+    }
+    
+    /**
      * 设置鼠标控制
      */
     setupControls() {
@@ -348,8 +640,8 @@ class Quantum3DVisualization {
         this.showNodeInfo(nodeGroup);
         
         // 如果有拓扑编辑器，同步选中
-        if (window.topologyEditor) {
-            window.topologyEditor.selectNode(nodeGroup.userData.id);
+        if (window.topologyEditor?.instance?.selectNode) {
+            window.topologyEditor.instance.selectNode(nodeGroup.userData.id);
         }
     }
     
@@ -362,8 +654,8 @@ class Quantum3DVisualization {
             this.selectedNode = null;
         }
         
-        if (window.topologyEditor && window.topologyEditor.deselectAll) {
-            window.topologyEditor.deselectAll();
+        if (window.topologyEditor?.instance?.deselectAll) {
+            window.topologyEditor.instance.deselectAll();
         }
     }
     
@@ -597,10 +889,20 @@ ID: ${data.id}`;
 
         // 添加标签（更醒目的样式）
         if (this.showLabels) {
+            // 根据设备类型选择标签样式
+            const labelColors = {
+                'prep': { bg: 'rgba(139, 92, 246, 0.9)', border: '#a78bfa', text: '#f0f9ff' },      // 紫色-量子制备
+                'control': { bg: 'rgba(245, 158, 11, 0.9)', border: '#fbbf24', text: '#1f2937' },    // 琥珀色-量子控制
+                'measure': { bg: 'rgba(16, 185, 129, 0.9)', border: '#34d399', text: '#f0f9ff' },   // 绿色-量子测量
+                'trans': { bg: 'rgba(6, 182, 212, 0.9)', border: '#22d3ee', text: '#1f2937' },      // 青色-量子传输
+                'classic': { bg: 'rgba(59, 130, 246, 0.9)', border: '#60a5fa', text: '#f0f9ff' }     // 蓝色-经典设备
+            };
+            const colorScheme = labelColors[category] || labelColors['classic'];
+            
             const labelSprite = this.createTextSprite(label, {
-                bgColor: 'rgba(30, 41, 59, 0.95)', // 深色背景
-                borderColor: '#60a5fa', // 蓝色边框
-                textColor: '#f0f9ff',
+                bgColor: colorScheme.bg,
+                borderColor: colorScheme.border,
+                textColor: colorScheme.text,
                 fontSize: 48,
                 width: 512,
                 height: 96,
@@ -1830,6 +2132,10 @@ ID: ${data.id}`;
      */
     dispose() {
         this.stop();
+        
+        // 清除仿真叙述面板
+        const narrativePanel = document.getElementById('simulation-narrative');
+        if (narrativePanel) narrativePanel.remove();
         
         // 清除所有节点和链路
         this.clearAllNodes();

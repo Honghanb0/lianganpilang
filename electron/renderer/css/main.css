@@ -1471,3 +1471,43 @@ input[type="range"]::-webkit-slider-thumb {
         border: none;
     }
 }
+
+/* 仿真叙述卡片样式 */
+.narrative-content {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.narrative-content .narrative-item {
+    margin-bottom: 6px;
+}
+
+.narrative-content .narrative-label {
+    color: var(--primary-color);
+    font-weight: 500;
+}
+
+.narrative-content .narrative-placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.narrative-content .narrative-subsection {
+    margin-left: 12px;
+    margin-top: 4px;
+    padding-left: 10px;
+    border-left: 2px solid var(--border-color);
+}
+
+.narrative-content .narrative-security-secure {
+    color: var(--success-color);
+}
+
+.narrative-content .narrative-security-warning {
+    color: var(--warning-color);
+}
+
+.narrative-content .narrative-security-danger {
+    color: var(--danger-color);
+}

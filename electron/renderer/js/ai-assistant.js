@@ -229,6 +229,7 @@ class AIAssistant {
     async getAIResponse(message) {
         // 如果没有配置API，使用本地模拟响应
         if (!this.apiEndpoint || !this.apiKey) {
+            console.log('[AI] API未配置，使用本地模拟响应');
             return this.getLocalResponse(message);
         }
 
@@ -258,6 +259,9 @@ class AIAssistant {
             if (provider.supportsTemperature) body.temperature = this.temperature;
             if (provider.supportsMaxTokens) body.max_tokens = this.maxTokens;
 
+            console.log('[AI] 发送请求到:', this.apiEndpoint);
+            console.log('[AI] 请求模型:', body.model);
+
             const response = await fetch(this.apiEndpoint, {
                 method: 'POST',
                 headers,
@@ -266,12 +270,18 @@ class AIAssistant {
 
             if (!response.ok) {
                 const errText = await response.text().catch(() => '');
+                console.error('[AI] API错误:', response.status, errText);
                 throw new Error(`API ${response.status}: ${errText.slice(0, 160)}`);
             }
 
             const data = await response.json();
+            console.log('[AI] 收到响应:', JSON.stringify(data).slice(0, 200));
+            
             const content = data.choices?.[0]?.message?.content;
-            if (!content) throw new Error('响应中没有可用内容');
+            if (!content) {
+                console.error('[AI] 响应格式异常:', data);
+                throw new Error('响应中没有可用内容');
+            }
             return content;
         } catch (error) {
             console.error('[AI] API调用失败:', error);
@@ -282,28 +292,28 @@ class AIAssistant {
     getLocalResponse(message, apiError) {
         const msg = message.toLowerCase();
 
-        // 分析拓扑
-        if (msg.includes('拓扑') || msg.includes('分析')) {
+        // 分析拓扑 (support English keywords)
+        if (msg.includes('拓扑') || msg.includes('分析') || msg.includes('topology') || msg.includes('analyze') || msg.includes('network')) {
             return this.analyzeTopology();
         }
 
-        // 分析结果
-        if (msg.includes('结果') || msg.includes('密钥') || msg.includes('qber')) {
+        // 分析结果 (support English keywords)
+        if (msg.includes('结果') || msg.includes('密钥') || msg.includes('qber') || msg.includes('result') || msg.includes('key') || msg.includes('secure')) {
             return this.analyzeResults();
         }
 
-        // 优化建议
-        if (msg.includes('优化') || msg.includes('建议') || msg.includes('安全')) {
+        // 优化建议 (support English keywords)
+        if (msg.includes('优化') || msg.includes('建议') || msg.includes('安全') || msg.includes('optimize') || msg.includes('suggest') || msg.includes('security')) {
             return this.getOptimizationTips();
         }
 
-        // 攻击解释
-        if (msg.includes('攻击') || msg.includes('shor') || msg.includes('grover') || msg.includes('pns')) {
+        // 攻击解释 (support English keywords)
+        if (msg.includes('攻击') || msg.includes('shor') || msg.includes('grover') || msg.includes('pns') || msg.includes('attack')) {
             return this.explainAttack(msg);
         }
-
-        // 协议解释
-        if (msg.includes('bb84') || msg.includes('e91') || msg.includes('协议')) {
+        
+        // 协议解释 (support English keywords)
+        if (msg.includes('bb84') || msg.includes('e91') || msg.includes('协议') || msg.includes('protocol')) {
             return this.explainProtocol(msg);
         }
 
@@ -534,10 +544,12 @@ class AIAssistant {
     
     /**
      * 丰富消息上下文，自动注入拓扑和仿真数据
+     * 增强拓扑连接性识别
      */
     enrichMessageWithContext(message) {
         const msg = message.toLowerCase();
         const contexts = [];
+        const lang = i18n.getLang();
         
         // 始终注入拓扑详情（方便AI理解当前网络结构）
         if (window.topologyEditor) {
@@ -572,33 +584,84 @@ class AIAssistant {
                     .map(([n, c]) => `${n}: ${c}条连接`)
                     .join(', ');
                 
-                contexts.push(`【拓扑详情】(Topology Details)
-## 节点列表 (${topoData.nodes.length}个)
+                // 构建邻接表用于连通性分析
+                const adjacency = new Map();
+                topoData.nodes.forEach(n => {
+                    adjacency.set(n.id, []);
+                });
+                topoData.links.forEach(l => {
+                    const from = l.from;
+                    const to = l.to;
+                    if (adjacency.has(from)) adjacency.get(from).push(to);
+                    if (adjacency.has(to)) adjacency.get(to).push(from);
+                });
+                
+                // 连通分量分析
+                const connectivity = this.analyzeConnectivity(adjacency, topoData.nodes);
+                
+                // 路径分析
+                const pathAnalysis = this.analyzePaths(adjacency);
+                
+                // 生成连接性报告
+                const connectivityReport = lang === 'zh' ? 
+                    `## 拓扑连接性分析
+- 连通分量: ${connectivity.components}个
+- 孤立节点: ${connectivity.isolated.length}个 ${connectivity.isolated.length > 0 ? '(' + connectivity.isolated.join(', ') + ')' : ''}
+- 全连通: ${connectivity.components === 1 && connectivity.isolated.length === 0 ? '✓ 是' : '✗ 否'}` :
+                    lang === 'ja' ?
+                    `## トポロジー接続性分析
+- 連結成分: ${connectivity.components}個
+- 孤立ノード: ${connectivity.isolated.length}個 ${connectivity.isolated.length > 0 ? '(' + connectivity.isolated.join(', ') + ')' : ''}
+- 完全連結: ${connectivity.components === 1 && connectivity.isolated.length === 0 ? '✓ はい' : '✗ いいえ'}` :
+                    `## Topology Connectivity Analysis
+- Connected components: ${connectivity.components}
+- Isolated nodes: ${connectivity.isolated.length} ${connectivity.isolated.length > 0 ? '(' + connectivity.isolated.join(', ') + ')' : ''}
+- Fully connected: ${connectivity.components === 1 && connectivity.isolated.length === 0 ? '✓ Yes' : '✗ No'}`;
+                
+                contexts.push(`【拓扑详情 / Topology Details / トポロジー詳細】(${new Date().toLocaleTimeString()})
+## 节点列表 / Nodes / ノード (${topoData.nodes.length}个)
 ${nodeList}
 
-## 链路列表 (${topoData.links.length}条)
+## 链路列表 / Links / リンク (${topoData.links.length}条)
 ${linkList}
 
-## 连接统计
+## 连接统计 / Connection Stats / 接続統計
 ${connStats}
 
-## 拓扑结构分析
-节点数: ${topoData.nodes.length}, 链路数: ${topoData.links.length}
-`);
+${connectivityReport}
+
+${pathAnalysis ? `## 路径分析 / Path Analysis / パス分析
+- 平均最短路径: ${pathAnalysis.avgPathLength.toFixed(2)}
+- 最大最短路径: ${pathAnalysis.maxShortestPath}` : ''}
+
+## 拓扑结构 / Structure / 構造
+Nodes: ${topoData.nodes.length}, Links: ${topoData.links.length}, Connectivity: ${connectivity.components === 1 && connectivity.isolated.length === 0 ? 'Full' : 'Partial'}`);
             }
         }
         
         // 仿真结果相关关键词
-        const resultKeywords = ['结果', '密钥', 'qber', '误码', '安全', '仿真', '密钥量'];
+        const resultKeywords = ['结果', '密钥', 'qber', '误码', '安全', '仿真', '密钥量', 'result', 'key', 'secure', 'simulation'];
         const needsResults = resultKeywords.some(k => msg.includes(k));
         
         if (needsResults && window.appState?.lastSimulation) {
             const sim = window.appState.lastSimulation;
-            contexts.push(`【当前仿真结果】\n协议: ${sim.protocol || 'BB84'}\n筛选密钥: ${sim.siftedKeyLength || sim.sifted_length || 0} bits\n最终密钥: ${sim.finalKeyLength || sim.final_length || 0} bits\nQBER: ${((sim.errorRate || sim.qber || 0) * 100).toFixed(2)}%\n窃听检测: ${sim.eavesdropDetected ? '是' : '否'}`);
+            const qber = sim.errorRate || sim.qber || 0;
+            const qberPercent = (qber * 100).toFixed(2);
+            const securityLevel = qber < 0.05 ? 'High / 高' : qber < 0.11 ? 'Medium / 中' : 'Low / 低';
+            
+            contexts.push(`【仿真结果 / Simulation Results / シミュレーション結果】
+Protocol: ${sim.protocol || 'BB84'}
+Raw Key: ${sim.keyLength || sim.originalLength || 0} bits
+Sifted Key: ${sim.siftedKeyLength || sim.sifted_length || 0} bits
+Final Key: ${sim.finalKeyLength || sim.final_length || 0} bits
+QBER: ${qberPercent}%
+Security: ${securityLevel}
+Eavesdropping Detected: ${sim.eavesdropDetected ? 'Yes / 是' : 'No / 否'}
+${sim.metadata ? `Additional Data: ${JSON.stringify(sim.metadata)}` : ''}`);
         }
         
         if (contexts.length > 0) {
-            return `${contexts.join('\n\n')}\n\n---\n用户问题: ${message}`;
+            return `${contexts.join('\n\n')}\n\n---\nUser Question / 用户问题: ${message}`;
         }
         
         return message;
@@ -646,7 +709,7 @@ ${connStats}
     /**
      * 连通性分析
      */
-    analyzeConnectivity(adjacency, nodeMap) {
+    analyzeConnectivity(adjacency, nodesArray) {
         const visited = new Set();
         const components = [];
 
@@ -667,15 +730,17 @@ ${connStats}
             }
         }
 
+        // 查找孤立节点
         const isolated = [];
         for (const [node, neighbors] of adjacency) {
             if ((neighbors || []).length === 0) {
-                const nodeData = nodeMap.get(node);
+                // 从nodesArray数组中查找节点名称
+                const nodeData = nodesArray.find(n => n.id === node);
                 isolated.push(nodeData?.name || node);
             }
         }
 
-        return { components: components.length, isolated: isolated.length, isolatedNodes: isolated };
+        return { components: components.length, isolated: isolated, isolatedNodes: isolated };
     }
     
     /**
@@ -748,19 +813,51 @@ ${connStats}
      * 获取节点类型中文名
      */
     getNodeTypeName(type, nodeData = {}) {
+        // 完整设备类型映射表
         const names = {
+            // 经典设备
             alice: 'Alice (发送方)',
             bob: 'Bob (接收方)',
             eve: 'Eve (窃听者)',
-            relay: '量子中继器',
-            trusted: '可信中继',
+            user: '用户节点',
+            'data-processor': '数据处理中心',
+            
+            // 量子制备
+            'single-photon-source': '单光子源',
+            'entangled-source': '纠缠态源',
+            'laser-source': '激光源',
+            'decoy-source': '诱饵态源',
             satellite: '卫星节点',
+            
+            // 量子控制
+            'polarization-controller': '偏振控制器',
+            'phase-modulator': '相位调制器',
+            attenuator: '衰减器',
+            wdm: '波分复用器',
+            'beam-splitter': '分束器',
             router: '路由节点',
-            switch: '交换节点',
+            
+            // 量子测量
+            'single-photon-detector': '单光子探测器',
+            'polarization-analyzer': '偏振分析器',
+            'bell-measurement': 'Bell态测量',
+            'homodyne-detector': '平衡零差探测器',
+            
+            // 量子传输 (包括链路设备类型)
+            'fiber-channel': '光纤信道',
+            'free-space-channel': '自由空间信道',
+            'quantum-memory': '量子存储器',
+            'quantum-repeater': '量子中继器',
+            'trusted-relay': '可信中继',
+            relay: '量子中继',
+            trusted: '可信中继',
             repeater: '量子中继器',
-            quantum_repeater: '量子中继器'
+            
+            // 兼容别名
+            'quantum_repeater': '量子中继器'
         };
-        const name = names[type?.toLowerCase()] || type || '未知节点';
+        
+        const name = names[type?.toLowerCase()] || names[type] || type || '未知节点';
         
         // 补充可视化描述
         if (nodeData.color) {

@@ -1,8 +1,8 @@
 {
   "name": "quantum-encryption-simulator",
   "productName": "量安辟浪",
-  "version": "2.3.0",
-  "description": "量安辟浪 - 量子加密通信仿真平台 v2.3\n架构: Electron + Python + WebGL",
+  "version": "2.3.2",
+  "description": "量安辟浪 - 量子加密通信仿真平台 v2.3.2\n架构: Electron + Python + WebGL",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",

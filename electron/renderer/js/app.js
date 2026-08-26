@@ -25,12 +25,12 @@ async function initApp() {
 
     try {
         const appInfo = await window.electronAPI.getAppInfo();
-        document.getElementById('version').textContent = `v${appInfo.version || '2.3.0'}`;
+        document.getElementById('version').textContent = `v${appInfo.version || '2.3.2'}`;
         console.log('应用信息:', appInfo);
     } catch (e) {
-        // 浏览器环境：固定显示 v2.3.0
+        // 浏览器环境：固定显示 v2.3.2
         const versionEl = document.getElementById('version');
-        if (versionEl) versionEl.textContent = 'v2.3.0';
+        if (versionEl) versionEl.textContent = 'v2.3.2';
         console.log('非 Electron 环境运行');
     }
 
@@ -734,6 +734,17 @@ async function runSimulation() {
         document.getElementById('sim-time').textContent =
             `${i18n.t('simTime')}: ${(endTime - startTime).toFixed(2)}ms`;
 
+        // 更新仿真叙述（显示在协议仿真界面）
+        updateSimulationNarrative({
+            protocol: result.protocol || 'BB84',
+            keyLength: keyLength,
+            noiseProb: noiseProb,
+            qber: result.errorRate || 0,
+            siftedKeyLength: result.siftedKeyLength || 0,
+            finalKeyLength: result.finalKeyLength || 0,
+            attackScenario: attackScenario || 'NONE'
+        });
+
         updateStatus(i18n.t('simulationComplete'));
 
     } catch (error) {
@@ -1432,4 +1443,100 @@ function setupSettingsEvents() {
             closeSettingsModal();
         }
     });
+}
+
+// 更新仿真叙述（显示在协议仿真界面）
+function updateSimulationNarrative(data) {
+    const card = document.getElementById('simulation-narrative-card');
+    const content = document.getElementById('simulation-narrative-content');
+    if (!card || !content) return;
+    
+    const lang = i18n.getLang();
+    const { protocol, keyLength, noiseProb, qber, siftedKeyLength, finalKeyLength, attackScenario } = data;
+    
+    // 协议名称映射
+    const protocolNames = {
+        'BB84': lang === 'zh' ? 'BB84量子密钥分发协议' : lang === 'ja' ? 'BB84量子鍵配送プロトコル' : 'BB84 Protocol',
+        'E91': lang === 'zh' ? 'E91纠缠量子密钥分发协议' : lang === 'ja' ? 'E91量子鍵配送プロトコル' : 'E91 Protocol',
+        'BB92': lang === 'zh' ? 'BB92量子密钥分发协议' : lang === 'ja' ? 'BB92量子鍵配送プロトコル' : 'BB92 Protocol',
+        'B92': lang === 'zh' ? 'B92单光子量子密钥分发协议' : lang === 'ja' ? 'B92量子鍵配送プロトコル' : 'B92 Protocol',
+        'SIX_STATE': lang === 'zh' ? '六态量子密钥分发协议' : lang === 'ja' ? '六状態量子鍵配送プロトコル' : 'Six-State Protocol'
+    };
+    
+    // 攻击场景名称映射
+    const attackNames = {
+        'NONE': lang === 'zh' ? '无攻击' : lang === 'ja' ? '攻撃なし' : 'No Attack',
+        'PNS': lang === 'zh' ? '光子数分离(PNS)攻击' : lang === 'ja' ? '光子数分離(PNS)攻撃' : 'Photon Number Splitting Attack',
+        'MITM': lang === 'zh' ? '中间人(MITM)攻击' : lang === 'ja' ? '中間者(MITM)攻撃' : 'Man-in-the-Middle Attack',
+        'TROJAN': lang === 'zh' ? '特洛伊木马攻击' : lang === 'ja' ? 'トロイの木馬攻撃' : 'Trojan Horse Attack'
+    };
+    
+    const protocolName = protocolNames[protocol] || protocol;
+    const attackName = attackNames[attackScenario] || attackScenario || 'NONE';
+    const qberPercent = ((qber || 0) * 100).toFixed(2);
+    const siftedRate = siftedKeyLength && keyLength ? ((siftedKeyLength / keyLength) * 100).toFixed(1) : '0.0';
+    
+    // 安全性评估
+    let securityHtml, securityClass;
+    if (qber < 0.05) {
+        securityHtml = lang === 'zh' ? '✓ 安全' : lang === 'ja' ? '✓ 安全' : '✓ Secure';
+        securityClass = 'narrative-security-secure';
+    } else if (qber < 0.11) {
+        securityHtml = lang === 'zh' ? '⚠ 可接受' : lang === 'ja' ? '⚠ 許容可能' : '⚠ Acceptable';
+        securityClass = 'narrative-security-warning';
+    } else {
+        securityHtml = lang === 'zh' ? '✗ 不安全' : lang === 'ja' ? '✗ 不安全' : '✗ Insecure';
+        securityClass = 'narrative-security-danger';
+    }
+    
+    // 标签
+    const labelProtocol = lang === 'zh' ? '协议' : lang === 'ja' ? 'プロトコル' : 'Protocol';
+    const labelAttack = lang === 'zh' ? '攻击场景' : lang === 'ja' ? '攻撃シナリオ' : 'Attack';
+    const labelParams = lang === 'zh' ? '参数设置' : lang === 'ja' ? 'パラメータ設定' : 'Parameters';
+    const labelResults = lang === 'zh' ? '仿真结果' : lang === 'ja' ? 'シミュレーション結果' : 'Results';
+    const labelRawKey = lang === 'zh' ? '原始密钥' : lang === 'ja' ? '生鍵' : 'Raw Key';
+    const labelSiftedKey = lang === 'zh' ? '筛选后密钥' : lang === 'ja' ? '篩い分け後' : 'Sifted Key';
+    const labelFinalKey = lang === 'zh' ? '最终密钥' : lang === 'ja' ? '最終鍵' : 'Final Key';
+    const labelQBER = lang === 'zh' ? '量子误码率(QBER)' : lang === 'ja' ? '量子誤り率(QBER)' : 'QBER';
+    const labelSecurity = lang === 'zh' ? '安全性' : lang === 'ja' ? 'セキュリティ' : 'Security';
+    
+    let html = `<div class="narrative-item">
+        <span class="narrative-label">▶ ${labelProtocol}:</span> ${protocolName}
+    </div>`;
+    
+    html += `<div class="narrative-item">
+        <span class="narrative-label">▶ ${labelAttack}:</span> ${attackName}
+    </div>`;
+    
+    html += `<div class="narrative-item">
+        <span class="narrative-label">▶ ${labelParams}:</span> 密钥长度=${keyLength}bits, 噪声概率=${noiseProb || 0}
+    </div>`;
+    
+    html += `<div class="narrative-item" style="margin-top:8px;">
+        <span class="narrative-label">▶ ${labelResults}:</span>
+    </div>`;
+    
+    html += `<div class="narrative-subsection">
+        • ${labelRawKey}: ${keyLength} bits<br>
+        • ${labelSiftedKey}: ${siftedKeyLength} bits (${labelSiftedKey}${lang === 'zh' ? '保留率' : lang === 'ja' ? '保持率' : ' Retained'}: ${siftedRate}%)<br>
+        • ${labelFinalKey}: ${finalKeyLength} bits<br>
+        • ${labelQBER}: ${qberPercent}%
+    </div>`;
+    
+    html += `<div class="narrative-item" style="margin-top:8px;">
+        <span class="narrative-label">▶ ${labelSecurity}:</span> <span class="${securityClass}">${securityHtml}</span>
+    </div>`;
+    
+    // 攻击影响警告
+    if (attackScenario && attackScenario !== 'NONE' && qber > 0.15) {
+        const warning = lang === 'zh' ? 
+            '<div class="narrative-item narrative-security-danger" style="margin-top:8px;">⚠ 检测到潜在窃听！QBER超过安全阈值，建议检查链路安全。</div>' :
+            lang === 'ja' ?
+            '<div class="narrative-item narrative-security-danger" style="margin-top:8px;">⚠ 盗聴の可能性！QBERが安全閾値を超えています。</div>' :
+            '<div class="narrative-item narrative-security-danger" style="margin-top:8px;">⚠ Potential eavesdropping detected! QBER exceeds security threshold.</div>';
+        html += warning;
+    }
+    
+    content.innerHTML = html;
+    card.style.display = 'block';
 }

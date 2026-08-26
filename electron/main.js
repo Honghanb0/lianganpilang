@@ -1,5 +1,5 @@
 /**
- * 量安辟浪 v2.3.0
+ * 量安辟浪 v2.3.2
  * Electron + Python + WebGL. 3D rendering runs entirely in the renderer.
  */
 const { app, BrowserWindow, Menu, Tray, nativeImage, dialog, ipcMain } = require('electron');
@@ -80,7 +80,7 @@ function createMenu() {
             { label: '重启', click: async () => { await stopPythonBackend(); await startPythonBackend(); } }
         ] }] },
         { label: '帮助', submenu: [{ label: '关于', click: () => dialog.showMessageBox(mainWindow, {
-            type: 'info', title: '关于量安辟浪', message: '量安辟浪 v2.3.0',
+            type: 'info', title: '关于量安辟浪', message: '量安辟浪 v2.3.2',
             detail: '量子加密通信仿真平台\n\n架构：Electron + Python + WebGL\n\nWebGL：3D 拓扑可视化与量子态动画'
         }) }] }
     ];
@@ -89,7 +89,7 @@ function createMenu() {
 
 function createTray() {
     tray = new Tray(nativeImage.createEmpty());
-    tray.setToolTip('量安辟浪 v2.3.0');
+    tray.setToolTip('量安辟浪 v2.3.2');
     tray.setContextMenu(Menu.buildFromTemplate([
         { label: '显示', click: () => { mainWindow?.show(); mainWindow?.focus(); } },
         { label: '退出', click: () => { isQuitting = true; app.quit(); } }

@@ -661,7 +661,7 @@ const i18n = {
         
         // 更新版本显示
         const versionEl = document.getElementById('version');
-        if (versionEl) versionEl.textContent = 'v' + (window.appInfo?.version || '2.3.0');
+        if (versionEl) versionEl.textContent = 'v' + (window.appInfo?.version || '2.3.2');
         
         // 更新导航标签
         this.updateNavTabs();
